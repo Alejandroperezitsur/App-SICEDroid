@@ -42,7 +42,13 @@ enum class Screen {
 }
 
 @Composable
-fun App(localDataSource: LocalDataSource) {
+fun App(localDataSource: LocalDataSource, allowDemo: Boolean = false) {
+    var showDemo by remember { mutableStateOf(false) }
+    if (showDemo) {
+        AcademicDemo(onExit = { showDemo = false })
+        return
+    }
+
     val apiService = remember { SiceApiService() }
     val repository = remember { SNRepository(apiService) }
     val viewModel: SicedroidViewModel = viewModel { SicedroidViewModel(repository, localDataSource) }
@@ -156,7 +162,8 @@ fun App(localDataSource: LocalDataSource) {
                                     onPasswordChange = { viewModel.updatePassword(it) },
                                     onPasswordVisibleToggle = { passwordVisible = !passwordVisible },
                                     onLogin = { viewModel.login() },
-                                    onClear = { viewModel.clearLoginError() }
+                                    onClear = { viewModel.clearLoginError() },
+                                    onDemo = if (allowDemo) ({ showDemo = true }) else null
                                 )
                             }
                         }
@@ -234,7 +241,8 @@ private fun LoginContent(
     onPasswordChange: (String) -> Unit,
     onPasswordVisibleToggle: () -> Unit,
     onLogin: () -> Unit,
-    onClear: () -> Unit
+    onClear: () -> Unit,
+    onDemo: (() -> Unit)? = null
 ) {
     Column(
         modifier = Modifier
@@ -244,6 +252,10 @@ private fun LoginContent(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        if (onDemo != null) {
+            OutlinedButton(onClick = onDemo) { Text("Explorar con datos de ejemplo") }
+        }
+
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.padding(bottom = 32.dp)

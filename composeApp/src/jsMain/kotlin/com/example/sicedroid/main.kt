@@ -10,6 +10,6 @@ fun main() {
         title = "SICEDroid",
         canvasElementId = "ComposeTarget"
     ) {
-        App(localDataSource = WebLocalDataSource())
+        App(localDataSource = WebLocalDataSource(), allowDemo = true)
     }
 }
