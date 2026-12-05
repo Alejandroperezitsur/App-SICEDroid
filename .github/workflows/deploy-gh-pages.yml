@@ -22,9 +22,6 @@ jobs:
           distribution: 'temurin'
           cache: 'gradle'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Fix line endings
         run: |
           sed -i 's/\r$//' gradlew
