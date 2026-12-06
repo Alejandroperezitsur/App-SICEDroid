@@ -42,8 +42,8 @@ enum class Screen {
 }
 
 @Composable
-fun App(localDataSource: LocalDataSource, allowDemo: Boolean = false) {
-    var showDemo by remember { mutableStateOf(false) }
+fun App(localDataSource: LocalDataSource, allowDemo: Boolean = false, startInDemo: Boolean = false) {
+    var showDemo by remember { mutableStateOf(allowDemo && startInDemo) }
     if (showDemo) {
         AcademicDemo(onExit = { showDemo = false })
         return
