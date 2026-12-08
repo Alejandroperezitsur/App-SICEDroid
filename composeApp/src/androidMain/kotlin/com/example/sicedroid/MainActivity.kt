@@ -1,5 +1,6 @@
 package com.example.sicedroid
 
+import android.content.pm.ApplicationInfo
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -19,13 +20,15 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val demoRequested = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0 &&
+            intent.getBooleanExtra("demo_academic", false)
         AndroidNotifier.init(applicationContext)
 
-        requestNotificationPermission()
+        if (!demoRequested) requestNotificationPermission()
 
         val dataSource = SqlDelightLocalDataSource(AndroidDriverFactory(applicationContext))
         setContent {
-            App(localDataSource = dataSource)
+            App(localDataSource = dataSource, allowDemo = demoRequested, startInDemo = demoRequested)
         }
     }
 

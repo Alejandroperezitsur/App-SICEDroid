@@ -31,8 +31,21 @@ import com.example.sicedroid.viewmodel.AcademicDataState
 import com.example.sicedroid.viewmodel.LoginUiState
 import com.example.sicedroid.viewmodel.SicedroidViewModel
 
-private val SicenetGreen = Color(0xFF1B5E20)
-private val SicenetGreenLight = Color(0xFFC8E6C9)
+internal val sicedroidColors = lightColorScheme(
+    primary = Color(0xFF1B5E20),
+    primaryContainer = Color(0xFFC8E6C9),
+    onPrimary = Color.White,
+    onPrimaryContainer = Color(0xFF002105),
+    secondary = Color(0xFF00695C),
+    secondaryContainer = Color(0xFFB2DFDB),
+    surface = Color(0xFFF8F9FA),
+    background = Color(0xFFF8F9FA),
+    onSurface = Color(0xFF1C1B1F),
+    onSurfaceVariant = Color(0xFF43483F),
+    error = Color(0xFFB3261E),
+    errorContainer = Color(0xFFF9DEDC),
+    onErrorContainer = Color(0xFF410E0B)
+)
 
 expect fun currentTimeMillis(): Long
 
@@ -68,21 +81,7 @@ fun App(localDataSource: LocalDataSource, allowDemo: Boolean = false, startInDem
     HandleSystemBack(enabled = currentScreen != Screen.LOGIN, onBack = { viewModel.goBack() })
 
     MaterialTheme(
-        colorScheme = lightColorScheme(
-            primary = SicenetGreen,
-            primaryContainer = SicenetGreenLight,
-            onPrimary = Color.White,
-            onPrimaryContainer = Color(0xFF002105),
-            secondary = Color(0xFF00695C),
-            secondaryContainer = Color(0xFFB2DFDB),
-            surface = Color(0xFFF8F9FA),
-            background = Color(0xFFF8F9FA),
-            onSurface = Color(0xFF1C1B1F),
-            onSurfaceVariant = Color(0xFF43483F),
-            error = Color(0xFFB3261E),
-            errorContainer = Color(0xFFF9DEDC),
-            onErrorContainer = Color(0xFF410E0B)
-        )
+        colorScheme = sicedroidColors
     ) {
         when (loginState) {
             is LoginUiState.CheckingSession -> {

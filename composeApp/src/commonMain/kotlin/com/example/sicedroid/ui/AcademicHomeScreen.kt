@@ -104,7 +104,7 @@ fun AcademicHomeScreen(
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
-private fun AcademicOptionCard(
+internal fun AcademicOptionCard(
     title: String,
     subtitle: String,
     icon: ImageVector,
