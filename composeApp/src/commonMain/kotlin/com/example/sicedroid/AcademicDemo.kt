@@ -1,7 +1,7 @@
 package com.example.sicedroid
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyRow
+import kotlin.math.roundToInt
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -18,21 +18,30 @@ import com.example.sicedroid.ui.AcademicOptionCard
 
 private enum class DemoPage { HOME, SCHEDULE, GRADES }
 
-private data class SampleClass(val time: String, val subject: String, val room: String)
-private data class SampleGrade(val subject: String, val score: Int)
+private data class Course(val name: String, val room: String, val marks: List<Int>) {
+    fun grade(period: Int) = marks.getOrElse(period) { marks.average().roundToInt() }
+}
+private data class Lesson(val course: Course, val start: Int) {
+    val time get() = "${start.toString().padStart(2, '0')}:00–${(start + 1).toString().padStart(2, '0')}:00"
+}
 private val weekdays = listOf("Lunes", "Martes", "Miércoles", "Jueves", "Viernes")
+private val periods = listOf("Parcial 1", "Parcial 2", "Parcial 3", "Finales")
+private val courses = listOf(
+    Course("Programación web", "Lab. 2", listOf(88, 92, 96)),
+    Course("Bases de datos", "Lab. 1", listOf(84, 89, 94)),
+    Course("Redes", "Lab. 3", listOf(93, 96, 99)),
+    Course("Ingeniería de software", "Aula B12", listOf(90, 88, 94)),
+    Course("Sistemas operativos", "Lab. 4", listOf(82, 90, 92)),
+    Course("Métodos numéricos", "Aula A04", listOf(85, 87, 95))
+)
 private val sampleSchedule = listOf(
-    listOf(SampleClass("09:00–10:00", "Programación web", "Lab. 2"), SampleClass("11:00–12:00", "Redes", "Aula B12")),
-    listOf(SampleClass("10:00–11:00", "Bases de datos", "Lab. 1")),
-    listOf(SampleClass("09:00–10:00", "Programación web", "Lab. 2")),
-    listOf(SampleClass("10:00–11:00", "Bases de datos", "Lab. 1")),
-    listOf(SampleClass("11:00–12:00", "Redes", "Aula B12")),
-)
-private val sampleGrades = listOf(
-    listOf(SampleGrade("Programación web", 90), SampleGrade("Bases de datos", 88), SampleGrade("Redes", 95)),
-    listOf(SampleGrade("Programación web", 92), SampleGrade("Bases de datos", 91), SampleGrade("Redes", 96)),
-)
+    listOf(0, 3, 4, 1), listOf(1, 2, 5), listOf(3, 0, 5, 4),
+    listOf(1, 4, 2), listOf(5, 2, 3, 0)
+).map { day -> day.mapIndexed { index, course -> Lesson(courses[course], listOf(8, 9, 11, 12)[index]) } }
+private const val referenceDay = 1
+private const val referenceHour = 10
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AcademicDemo(onExit: () -> Unit) {
     var page by rememberSaveable { mutableStateOf(DemoPage.HOME.name) }
@@ -40,7 +49,7 @@ internal fun AcademicDemo(onExit: () -> Unit) {
     var period by rememberSaveable { mutableIntStateOf(0) }
     val current = DemoPage.valueOf(page)
     val goHome = { page = DemoPage.HOME.name }
-    val next = sampleSchedule.first().first()
+    val next = sampleSchedule[referenceDay].first { it.start >= referenceHour }
 
     HandleSystemBack(enabled = current != DemoPage.HOME, onBack = goHome)
     MaterialTheme(colorScheme = sicedroidColors) {
@@ -76,8 +85,9 @@ internal fun AcademicDemo(onExit: () -> Unit) {
                                 Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
                                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                         Text("Próxima clase", style = MaterialTheme.typography.labelLarge)
-                                        Text(next.subject, style = MaterialTheme.typography.titleLarge)
-                                        Text("Lunes · ${next.time} · ${next.room}")
+                                        Text(next.course.name, style = MaterialTheme.typography.titleLarge)
+                                        Text("${weekdays[referenceDay]} · ${next.time} · ${next.course.room}")
+                                        Text("Referencia de muestra · martes, 10:00", style = MaterialTheme.typography.bodySmall)
                                     }
                                 }
                                 AcademicOptionCard("Horario", "Clases, horas y aulas", Icons.Default.DateRange, MaterialTheme.colorScheme.secondaryContainer) {
@@ -90,26 +100,26 @@ internal fun AcademicDemo(onExit: () -> Unit) {
                             }
                             DemoPage.SCHEDULE -> {
                                 Text("Horario", style = MaterialTheme.typography.headlineMedium)
-                                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    items(weekdays.size) { index ->
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    weekdays.indices.forEach { index ->
                                         FilterChip(selected = day == index, onClick = { day = index }, label = { Text(weekdays[index]) })
                                     }
                                 }
                                 Text(weekdays[day], style = MaterialTheme.typography.titleMedium)
                                 sampleSchedule[day].forEach { lesson ->
-                                    AcademicResult(lesson.subject, lesson.room, lesson.time)
+                                    AcademicResult(lesson.course.name, lesson.course.room, lesson.time)
                                 }
                             }
                             DemoPage.GRADES -> {
                                 Text("Calificaciones", style = MaterialTheme.typography.headlineMedium)
-                                val periods = listOf("Primer parcial", "Finales")
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("Promedio del periodo · ${courses.map { it.grade(period) }.average().roundToInt()}")
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     periods.forEachIndexed { index, label ->
                                         FilterChip(selected = period == index, onClick = { period = index }, label = { Text(label) })
                                     }
                                 }
-                                sampleGrades[period].forEach { grade ->
-                                    AcademicResult(grade.subject, periods[period], grade.score.toString())
+                                courses.forEach { course ->
+                                    AcademicResult(course.name, periods[period], course.grade(period).toString())
                                 }
                             }
                         }
