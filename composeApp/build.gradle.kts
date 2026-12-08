@@ -54,7 +54,7 @@ kotlin {
         val jvmCommonMain by creating {
             dependsOn(commonMain)
             dependencies {
-                implementation("app.cash.sqldelight:coroutines-extensions:2.0.2")
+                implementation("app.cash.sqldelight:coroutines-extensions:2.1.0")
             }
         }
         val androidMain by getting {
@@ -69,7 +69,7 @@ kotlin {
                 implementation("org.jsoup:jsoup:1.16.1")
                 implementation("com.google.code.gson:gson:2.10.1")
                 implementation("io.ktor:ktor-client-android:3.0.0")
-                implementation("app.cash.sqldelight:android-driver:2.0.2")
+                implementation("app.cash.sqldelight:android-driver:2.1.0")
             }
         }
         val desktopMain by getting {
@@ -84,7 +84,7 @@ kotlin {
                 implementation("com.google.code.gson:gson:2.10.1")
                 implementation("io.ktor:ktor-client-cio:3.0.0")
                 implementation("org.slf4j:slf4j-simple:2.0.9")
-                implementation("app.cash.sqldelight:sqlite-driver:2.0.2")
+                implementation("app.cash.sqldelight:sqlite-driver:2.1.0")
             }
         }
         val wasmJsMain by getting {
@@ -97,13 +97,6 @@ kotlin {
             }
         }
     }
-}
-
-// SQLDelight 2.0.2 has no wasmJs variant. The plugin auto-adds sqldelight:runtime
-// to commonMain for every target, so we must explicitly exclude it from all wasmJs
-// configurations. The wasmJsMain target uses a no-op WebLocalDataSource stub instead.
-configurations.matching { it.name.contains("wasmJs", ignoreCase = true) }.configureEach {
-    exclude(group = "app.cash.sqldelight")
 }
 
 android {
@@ -151,6 +144,7 @@ sqldelight {
     databases {
         create("SicenetDatabase") {
             packageName.set("com.example.sicedroid.db")
+            srcDirs("src/jvmCommonMain/sqldelight")
         }
     }
 }
